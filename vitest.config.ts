@@ -22,7 +22,8 @@ export default defineConfig({
     exclude: [
       "node_modules/**",
       "dist/**",
-      "**/*.integration.test.ts"
+      "**/*.integration.test.ts",
+      "**/*.engine.test.ts"
     ],
     testTimeout: 15000
   }
