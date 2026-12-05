@@ -35,3 +35,32 @@ jobs:
         run: npm run check:brand
       - name: Unit and integration tests
         run: npm run test:unit
+
+  native-and-engine:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Use Node 24 LTS
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install native toolchains (FFmpeg and Stockfish)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg stockfish
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+          STOCKFISH_BIN="$(command -v stockfish || echo /usr/games/stockfish)"
+          test -x "$STOCKFISH_BIN"
+          echo "CHESSONGLASS_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+          echo "CHESSONGLASS_STOCKFISH=$STOCKFISH_BIN" >> "$GITHUB_ENV"
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build workspaces and UI
+        run: npm run build
+      - name: Native integration tests (FFmpeg)
+        run: npm run test:native
+      - name: Engine integration tests (Stockfish)
+        run: npm run test:engine
